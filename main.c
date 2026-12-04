@@ -97,11 +97,12 @@ int main(int argc, char *argv[]) {
       int count_selected = 0; /* if -c is selected */
       while (fgets(current_line, sizeof(current_line), file) !=
              NULL) { /* loops through every line in a file */
-        char tmp_line[strlen(current_line)];
+        char tmp_line[strlen(current_line)+1];
         if (I) { /* makes a tmp array of lowercase lines if -i is selected */
           for (int k = 0; k < strlen(current_line); k++) {
             tmp_line[k] = tolower(current_line[k]);
           }
+          tmp_line[strlen(current_line)] = '\0';
         }
         int reti;
         if (I) { /* uses tmp_line so all letters are lowercase if -i is selected
