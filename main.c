@@ -66,6 +66,11 @@ int main(int argc, char *argv[]) {
       }
     }
   }
+  if (files_index == 0) {
+    fprintf(stderr, ANSI_COLOR_RED
+            "no existing files input, exiting program\n" ANSI_COLOR_RESET);
+    exit(EXIT_FAILURE);
+  }
   if (V && O) {
     fprintf(stderr, ANSI_COLOR_RED
             "-v and -o used together, exiting program\n" ANSI_COLOR_RESET);
@@ -79,17 +84,21 @@ int main(int argc, char *argv[]) {
     printf(ANSI_COLOR_GREEN "File: %s\n" ANSI_COLOR_RESET, files[i]);
     for (int j = 0; j < search_index; j++) {
       FILE *file = fopen(files[i], "r");
-      for (int k = 0; I && k < strlen(search[j]); k++) {
-        search[j][k] = tolower(search[j][k]);
-      }
-
       printf(ANSI_COLOR_MAGENTA "Search term: %s\n" ANSI_COLOR_RESET,
              search[j]);
+
       regex_t regex;
       regmatch_t pmatch[1];
       regoff_t off, len;
+      int flags = REG_EXTENDED;
 
-      if (regcomp(&regex, search[j], REG_EXTENDED)) {
+      if (I) {
+        flags = REG_EXTENDED | REG_ICASE;
+      }
+
+      if (regcomp(&regex, search[j], flags)) {
+        fprintf(stderr, ANSI_COLOR_RED
+                "invalid regex, exiting program\n" ANSI_COLOR_RESET);
         exit(EXIT_FAILURE);
       }
       char current_line[500];
@@ -97,20 +106,7 @@ int main(int argc, char *argv[]) {
       int count_selected = 0; /* if -c is selected */
       while (fgets(current_line, sizeof(current_line), file) !=
              NULL) { /* loops through every line in a file */
-        char tmp_line[strlen(current_line)+1];
-        if (I) { /* makes a tmp array of lowercase lines if -i is selected */
-          for (int k = 0; k < strlen(current_line); k++) {
-            tmp_line[k] = tolower(current_line[k]);
-          }
-          tmp_line[strlen(current_line)] = '\0';
-        }
-        int reti;
-        if (I) { /* uses tmp_line so all letters are lowercase if -i is selected
-                  */
-          reti = regexec(&regex, tmp_line, countof(pmatch), pmatch, 0);
-        } else {
-          reti = regexec(&regex, current_line, countof(pmatch), pmatch, 0);
-        }
+        int reti = regexec(&regex, current_line, countof(pmatch), pmatch, 0);
         if (!reti) { /* if the regex is found */
           if (N) {   /* if -n is selected the current line number is printed */
             printf("%d: ", line_number);
