@@ -10,6 +10,9 @@ format:
 
 check:
 	./regexLite test/*.txt
+	./regexLite test/*.txt "[1-9]+"
+	./regexLite test/*.txt "^this"
+	./regexLite test/*.txt "[1-9]{1}"
 	./regexLite -n test/*.txt "e" "input|output"
 	./regexLite -i test/*.txt "INput|output"
 	./regexLite -c test/*.txt "input|output"
